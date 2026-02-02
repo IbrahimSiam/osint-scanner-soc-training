@@ -1,0 +1,308 @@
+version: '3.8'
+
+services:
+  # ===========================================
+  # FRONTEND (Vue.js + Nginx)
+  # ===========================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: osint-frontend
+    ports:
+      - "9000:80"
+    depends_on:
+      - orchestrator
+    networks:
+      - osint-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+  # ===========================================
+  # ORCHESTRATOR (Python FastAPI)
+  # ===========================================
+  orchestrator:
+    build:
+      context: ./orchestrator
+      dockerfile: Dockerfile
+    container_name: osint-orchestrator
+    ports:
+      - "8001:8000"
+    environment:
+      - SCAN_TIMEOUT=${SCAN_TIMEOUT:-300}
+      - MAX_CONCURRENT_SCANS=${MAX_CONCURRENT_SCANS:-5}
+      - RESULTS_RETENTION_HOURS=${RESULTS_RETENTION_HOURS:-24}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      # Host paths for Docker volume mounts (required when using Docker socket)
+      - HOST_RESULTS_DIR=${PWD}/volumes/results
+      - HOST_CONFIG_DIR=${PWD}/volumes/config
+      # API Keys
+      - HUNTER_API_KEY=${HUNTER_API_KEY:-}
+      - SHODAN_API_KEY=${SHODAN_API_KEY:-}
+      - VIRUSTOTAL_API_KEY=${VIRUSTOTAL_API_KEY:-}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      - GOOGLE_CSE_ID=${GOOGLE_CSE_ID:-}
+      - SECURITYTRAILS_API_KEY=${SECURITYTRAILS_API_KEY:-}
+    volumes:
+      - ./volumes/results:/app/scan_results
+      - ./volumes/reports:/app/scan_reports
+      - ./volumes/config:/app/external_config:ro
+      - ./volumes/logs:/app/logs
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - osint-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ===========================================
+  # TOOL: theHarvester
+  # ===========================================
+  theharvester:
+    build:
+      context: ./tools/theharvester
+      dockerfile: Dockerfile
+    container_name: osint-theharvester
+    environment:
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      - GOOGLE_CSE_ID=${GOOGLE_CSE_ID:-}
+      - HUNTER_API_KEY=${HUNTER_API_KEY:-}
+      - SHODAN_API_KEY=${SHODAN_API_KEY:-}
+    volumes:
+      - ./volumes/results:/output
+      - ./volumes/config:/config:ro
+    networks:
+      - osint-network
+    profiles:
+      - tools
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  # ===========================================
+  # TOOL: Sherlock
+  # ===========================================
+  sherlock:
+    build:
+      context: ./tools/sherlock
+      dockerfile: Dockerfile
+    container_name: osint-sherlock
+    volumes:
+      - ./volumes/results:/output
+    networks:
+      - osint-network
+    profiles:
+      - tools
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+  # ===========================================
+  # TOOL: Holehe
+  # ===========================================
+  holehe:
+    build:
+      context: ./tools/holehe
+      dockerfile: Dockerfile
+    container_name: osint-holehe
+    volumes:
+      - ./volumes/results:/output
+    networks:
+      - osint-network
+    profiles:
+      - tools
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
+
+  # ===========================================
+  # TOOL: SpiderFoot
+  # ===========================================
+  spiderfoot:
+    build:
+      context: ./tools/spiderfoot
+      dockerfile: Dockerfile
+    container_name: osint-spiderfoot
+    environment:
+      # API Keys for enhanced modules (all have free tiers)
+      - SF_HUNTER_API_KEY=${HUNTER_API_KEY:-}
+      - SF_SHODAN_API_KEY=${SHODAN_API_KEY:-}
+      - SF_VIRUSTOTAL_API_KEY=${VIRUSTOTAL_API_KEY:-}
+      - SF_GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - SF_GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      - SF_GOOGLE_CSE_ID=${GOOGLE_CSE_ID:-}
+    volumes:
+      - ./volumes/results:/output
+      - ./volumes/config:/config:ro
+    networks:
+      - osint-network
+    profiles:
+      - tools
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+
+  # ===========================================
+  # TOOL: Social Analyzer
+  # ===========================================
+  social-analyzer:
+    build:
+      context: ./tools/social-analyzer
+      dockerfile: Dockerfile
+    container_name: osint-social-analyzer
+    volumes:
+      - ./volumes/results:/output
+    networks:
+      - osint-network
+    profiles:
+      - tools
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  # ===========================================
+  # TOOL: Recon-ng
+  # ===========================================
+  recon-ng:
+    build:
+      context: ./tools/recon-ng
+      dockerfile: Dockerfile
+    container_name: osint-recon-ng
+    volumes:
+      - ./volumes/results:/output
+      - ./volumes/config:/config:ro
+    networks:
+      - osint-network
+    profiles:
+      - tools
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  # ===========================================
+  # TOOL: Photon
+  # ===========================================
+  photon:
+    build:
+      context: ./tools/photon
+      dockerfile: Dockerfile
+    container_name: osint-photon
+    volumes:
+      - ./volumes/results:/output
+    networks:
+      - osint-network
+    profiles:
+      - tools
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  # ===========================================
+  # TOOL: Amass
+  # ===========================================
+  amass:
+    build:
+      context: ./tools/amass
+      dockerfile: Dockerfile
+    container_name: osint-amass
+    volumes:
+      - ./volumes/results:/output
+      - ./volumes/config:/config:ro
+    networks:
+      - osint-network
+    profiles:
+      - tools
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+
+  # ===========================================
+  # TOOL: OSRFramework
+  # ===========================================
+  osrframework:
+    build:
+      context: ./tools/osrframework
+      dockerfile: Dockerfile
+    container_name: osint-osrframework
+    volumes:
+      - ./volumes/results:/output
+    networks:
+      - osint-network
+    profiles:
+      - tools
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  # ===========================================
+  # TOOL: h8mail (Email Breach Hunting)
+  # ===========================================
+  h8mail:
+    build:
+      context: ./tools/h8mail
+      dockerfile: Dockerfile
+    container_name: osint-h8mail
+    environment:
+      # Optional API keys for premium breach sources
+      - HIBP_API_KEY=${HIBP_API_KEY:-}
+      - HUNTER_API_KEY=${HUNTER_API_KEY:-}
+      - SNUSBASE_API_KEY=${SNUSBASE_API_KEY:-}
+      - LEAKCHECK_API_KEY=${LEAKCHECK_API_KEY:-}
+    volumes:
+      - ./volumes/results:/output
+      - ./volumes/config:/config:ro
+    networks:
+      - osint-network
+    profiles:
+      - tools
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+# ===========================================
+# NETWORKS
+# ===========================================
+networks:
+  osint-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

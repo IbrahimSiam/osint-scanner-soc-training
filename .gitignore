@@ -1,0 +1,72 @@
+# ===========================================
+# OSINT Unified Scanner - Git Ignore
+# ===========================================
+
+# Environment files (contain API keys)
+.env
+.env.local
+.env.*.local
+
+# Volumes (scan results, reports, logs)
+volumes/results/
+volumes/reports/
+volumes/logs/
+!volumes/.gitkeep
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.log
+
+# Test/Coverage
+coverage/
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Temporary files
+*.tmp
+*.temp
+tmp/
+temp/

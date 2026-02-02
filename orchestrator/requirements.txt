@@ -1,0 +1,36 @@
+# OSINT Unified Scanner - Orchestrator Dependencies
+
+# Web Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+
+# Validation
+pydantic==2.5.3
+pydantic-settings==2.1.0
+email-validator==2.1.0
+
+# Async HTTP & Files
+httpx==0.26.0
+aiofiles==23.2.1
+
+# WebSocket
+websockets==12.0
+
+# Docker SDK (6.1.3 has better unix socket support)
+docker==6.1.3
+requests<2.32.0  # Compatible with docker SDK unix sockets
+
+# Configuration
+python-dotenv==1.0.0
+PyYAML==6.0.1
+
+# Report Generation
+WeasyPrint==60.2
+Jinja2==3.1.3
+
+# Logging
+loguru==0.7.2
+
+# Utilities
+python-dateutil==2.8.2

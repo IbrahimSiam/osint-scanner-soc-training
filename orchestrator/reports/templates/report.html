@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSINT Scan Report - {{ scan.target }}</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        {% include 'styles.css' %}
+    </style>
+</head>
+<body>
+    <div class="report">
+        <!-- Header -->
+        <header class="report-header">
+            <div class="header-content">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.35-4.35" />
+                    </svg>
+                    <span class="logo-text">OSINT Scanner</span>
+                </div>
+                <div class="training-badge">
+                    <span>TRAINING USE ONLY</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Report Title -->
+        <section class="report-title">
+            <h1>OSINT Reconnaissance Report</h1>
+            <p class="subtitle">Automated scan results for training purposes</p>
+        </section>
+
+        <!-- Scan Summary -->
+        <section class="scan-summary">
+            <h2>Scan Summary</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span class="label">Target</span>
+                    <span class="value">{{ scan.target }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Target Type</span>
+                    <span class="value type-badge {{ scan.target_type }}">{{ scan.target_type }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Status</span>
+                    <span class="value status-badge {{ scan.status }}">{{ scan.status }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Total Findings</span>
+                    <span class="value findings">{{ results.total_findings }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Scan Started</span>
+                    <span class="value">{{ scan.created_at }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Scan Completed</span>
+                    <span class="value">{{ scan.completed_at or 'In Progress' }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tools Used -->
+        <section class="tools-section">
+            <h2>Tools Executed</h2>
+            <div class="tools-grid">
+                {% for tool in scan.tools %}
+                <div class="tool-card {{ tool.status }}">
+                    <div class="tool-header">
+                        <span class="tool-name">{{ tool.tool }}</span>
+                        <span class="tool-status">{{ tool.status }}</span>
+                    </div>
+                    {% if tool.result_count is not none %}
+                    <div class="tool-stats">
+                        <span>{{ tool.result_count }} results</span>
+                        {% if tool.duration_seconds %}
+                        <span>{{ tool.duration_seconds }}s</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if tool.error_message %}
+                    <div class="tool-error">{{ tool.error_message }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Results by Category -->
+        {% for category, items in results.categories.items() %}
+        {% if items %}
+        <section class="category-section">
+            <h2>{{ category|title }} ({{ items|length }})</h2>
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Value</th>
+                        <th>Source</th>
+                        <th>Type</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td class="value-cell">{{ item.value }}</td>
+                        <td><span class="source-badge">{{ item.source }}</span></td>
+                        <td>{{ item.type }}</td>
+                        <td class="details-cell">
+                            {% for key, value in item.items() %}
+                            {% if key not in ['value', 'source', 'type'] and value %}
+                            <span class="detail">{{ key }}: {{ value }}</span>
+                            {% endif %}
+                            {% endfor %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        {% endif %}
+        {% endfor %}
+
+        <!-- Footer -->
+        <footer class="report-footer">
+            <div class="watermark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                    <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span>FOR SOC TEAM TRAINING PURPOSES ONLY</span>
+            </div>
+            <div class="footer-meta">
+                <p>Report generated on {{ generated_at }}</p>
+                <p>Scan ID: {{ scan.scan_id }}</p>
+            </div>
+            <div class="disclaimer">
+                <p>This report was generated automatically by the OSINT Unified Scanner for authorized security training purposes.</p>
+                <p>The information contained in this report is intended solely for educational use within SOC (Security Operations Center) training programs.</p>
+                <p>Unauthorized use, distribution, or malicious application of this data is strictly prohibited.</p>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

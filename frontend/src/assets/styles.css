@@ -1,0 +1,151 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom base styles */
+@layer base {
+  body {
+    @apply bg-osint-darker text-slate-200 font-sans;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold text-white;
+  }
+
+  a {
+    @apply text-osint-primary hover:text-osint-primary/80 transition-colors;
+  }
+
+  code {
+    @apply font-mono bg-osint-dark px-1.5 py-0.5 rounded text-sm;
+  }
+}
+
+/* Custom component styles */
+@layer components {
+  .btn {
+    @apply px-4 py-2 rounded-lg font-medium transition-all duration-200;
+    @apply focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-osint-darker;
+  }
+
+  .btn-primary {
+    @apply btn bg-osint-primary text-white;
+    @apply hover:bg-osint-primary/90 focus:ring-osint-primary;
+  }
+
+  .btn-secondary {
+    @apply btn bg-osint-secondary text-white;
+    @apply hover:bg-osint-secondary/90 focus:ring-osint-secondary;
+  }
+
+  .btn-danger {
+    @apply btn bg-osint-danger text-white;
+    @apply hover:bg-osint-danger/90 focus:ring-osint-danger;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-slate-300 border border-slate-600;
+    @apply hover:bg-slate-800 hover:text-white;
+  }
+
+  .input {
+    @apply w-full px-4 py-2.5 rounded-lg bg-osint-dark border border-slate-700;
+    @apply text-white placeholder-slate-500;
+    @apply focus:outline-none focus:ring-2 focus:ring-osint-primary focus:border-transparent;
+    @apply transition-all duration-200;
+  }
+
+  .card {
+    @apply bg-osint-dark rounded-xl border border-slate-800 p-6;
+  }
+
+  .card-header {
+    @apply flex items-center justify-between mb-4;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .badge-primary {
+    @apply badge bg-osint-primary/20 text-osint-primary;
+  }
+
+  .badge-success {
+    @apply badge bg-osint-secondary/20 text-osint-secondary;
+  }
+
+  .badge-warning {
+    @apply badge bg-osint-warning/20 text-osint-warning;
+  }
+
+  .badge-danger {
+    @apply badge bg-osint-danger/20 text-osint-danger;
+  }
+
+  .badge-neutral {
+    @apply badge bg-slate-700 text-slate-300;
+  }
+}
+
+/* Tool status colors */
+.status-queued {
+  @apply text-slate-400;
+}
+
+.status-running {
+  @apply text-osint-primary;
+}
+
+.status-completed {
+  @apply text-osint-secondary;
+}
+
+.status-failed {
+  @apply text-osint-danger;
+}
+
+.status-timeout {
+  @apply text-osint-warning;
+}
+
+/* Progress bar animation */
+.progress-bar {
+  @apply h-2 rounded-full bg-osint-dark overflow-hidden;
+}
+
+.progress-fill {
+  @apply h-full bg-osint-primary rounded-full transition-all duration-300;
+}
+
+/* Loading animation */
+@keyframes scan-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.scan-animation {
+  animation: scan-pulse 2s ease-in-out infinite;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-osint-darker;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-700 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-600;
+}
